@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>قصيدتي لكِ يا فطمام</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --rose: #c8415a;
+  --rose-deep: #8b1a2e;
+  --blush: #f2b8c6;
+  --cream: #fdf0e8;
+  --gold: #d4a843;
+  --gold-light: #f0d080;
+  --dark: #0e0508;
+  --dark2: #180a10;
+  --muted: #7a4f5e;
+  --card-bg: rgba(255,255,255,0.035);
+  --border: rgba(200,65,90,0.22);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--dark);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== CANVAS ===== */
+#starCanvas {
+  position: fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;
+}
+
+/* ===== HEARTS ===== */
+.hearts-wrap { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.heart {
+  position:absolute; bottom:-60px; font-size:1.4rem;
+  animation: riseUp linear infinite; opacity:0; pointer-events:none;
+}
+@keyframes riseUp {
+  0%   { transform:translateY(0) rotate(-10deg) scale(0.7); opacity:0; }
+  8%   { opacity:0.75; }
+  90%  { opacity:0.25; }
+  100% { transform:translateY(-115vh) rotate(25deg) scale(1.15); opacity:0; }
+}
+
+/* ===== LAYOUT ===== */
+.page { position:relative; z-index:2; max-width:740px; margin:0 auto; padding:60px 24px 120px; }
+
+/* ===== HEADER ===== */
+.header { text-align:center; margin-bottom:48px; animation:dropIn 1s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes dropIn { from { opacity:0; transform:translateY(-40px); } to { opacity:1; transform:translateY(0); } }
+
+.header-rose { font-size:3.5rem; display:block; margin-bottom:18px; animation:pulse 2s ease-in-out infinite; filter:drop-shadow(0 0 20px rgba(200,65,90,0.6)); }
+@keyframes pulse { 0%,100%{transform:scale(1)} 40%{transform:scale(1.28)} 60%{transform:scale(1.1)} }
+
+.site-title {
+  font-family:'Amiri', serif;
+  font-size: clamp(2rem,7vw,3.6rem);
+  color: var(--blush);
+  line-height:1.2;
+  text-shadow: 0 0 60px rgba(200,65,90,0.45), 0 2px 30px rgba(0,0,0,0.5);
+  letter-spacing:3px;
+}
+
+.site-sub {
+  font-size:.9rem; color:var(--muted); margin-top:10px; letter-spacing:1.5px;
+  font-weight:300;
+}
+
+/* ===== TIMER ===== */
+.timer {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  background:rgba(200,65,90,0.1); border:1px solid rgba(200,65,90,0.28);
+  border-radius:50px; padding:11px 24px; width:fit-content; margin:0 auto 36px;
+  font-size:.88rem; color:var(--blush); letter-spacing:1px;
+  animation:glowPulse 2.5s ease-in-out infinite;
+  backdrop-filter:blur(8px);
+}
+@keyframes glowPulse { 0%,100%{box-shadow:0 0 8px rgba(200,65,90,0.2)} 50%{box-shadow:0 0 28px rgba(200,65,90,0.5)} }
+.timer-dot { width:8px; height:8px; background:var(--rose); border-radius:50%; animation:blink 1s infinite; flex-shrink:0; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+/* ===== POEM CARD ===== */
+.poem-card {
+  background: linear-gradient(150deg, rgba(255,255,255,0.05) 0%, rgba(200,65,90,0.06) 100%);
+  border:1px solid var(--border);
+  border-radius:28px; padding:52px 44px;
+  position:relative; overflow:hidden;
+  animation:riseCard 1.3s cubic-bezier(.34,1.56,.64,1) both 0.2s;
+  backdrop-filter:blur(14px);
+}
+@keyframes riseCard { from{opacity:0;transform:translateY(30px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+/* decorative corner */
+.poem-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, transparent, var(--rose), var(--gold), var(--rose), transparent);
+  opacity:0.6;
+}
+.poem-card::after {
+  content:'';
+  position:absolute; top:-60px; right:-60px; width:200px; height:200px;
+  background:radial-gradient(circle, rgba(200,65,90,0.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.poem-date { font-size:.75rem; color:var(--gold); letter-spacing:2.5px; text-transform:uppercase; margin-bottom:22px; opacity:.8; }
+
+.poem-title {
+  font-family:'Amiri', serif;
+  font-size: clamp(1.5rem,4vw,2.3rem);
+  color:var(--blush); line-height:1.4;
+  margin-bottom:30px; min-height:65px;
+  text-shadow: 0 0 30px rgba(200,65,90,0.3);
+}
+
+.poem-body {
+  font-family:'Amiri', serif;
+  font-size: clamp(1.05rem,2.5vw,1.25rem);
+  line-height:2.3; color:#e0ccbe;
+  white-space:pre-line; min-height:180px; position:relative;
+}
+
+.poem-body.loading {
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px;
+  color:var(--muted); font-family:'Tajawal',sans-serif; font-size:.95rem;
+}
+
+.typing-cursor {
+  display:inline-block; width:2px; height:1.1em;
+  background:var(--rose); margin-right:2px; vertical-align:middle;
+  animation:blink .75s infinite;
+}
+
+.spinner {
+  width:42px; height:42px;
+  border:3px solid rgba(200,65,90,0.15); border-top-color:var(--rose);
+  border-radius:50%; animation:spin .85s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ===== DIVIDER ===== */
+.divider { display:flex; align-items:center; gap:14px; margin:34px 0; }
+.div-line { flex:1; height:1px; background:linear-gradient(to left,transparent,var(--rose),transparent); opacity:.5; }
+.div-icon { color:var(--gold); font-size:1rem; }
+
+/* ===== REACTIONS ===== */
+.reactions { margin-top:38px; padding-top:26px; border-top:1px solid rgba(200,65,90,0.12); }
+.reactions-label { text-align:center; font-size:.82rem; color:var(--muted); letter-spacing:1px; margin-bottom:14px; }
+.reactions-row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+
+.rbtn {
+  background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+  border-radius:50px; padding:10px 18px; cursor:pointer;
+  font-size:1.05rem; color:var(--cream); display:flex; align-items:center; gap:8px;
+  transition:all .25s; font-family:'Tajawal',sans-serif;
+  user-select:none; -webkit-user-select:none;
+}
+.rbtn:hover { transform:scale(1.08); background:rgba(200,65,90,0.15); border-color:rgba(200,65,90,0.4); }
+.rbtn.active { background:rgba(200,65,90,0.35); border-color:var(--rose); transform:scale(1.15); }
+.rbtn .cnt { font-size:.78rem; color:var(--muted); }
+
+/* ===== MESSAGE ===== */
+.msg-section { margin-top:44px; animation:riseCard 1.5s ease both 0.5s; }
+.msg-label { font-size:.82rem; color:var(--gold); letter-spacing:1.2px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+
+.msg-box {
+  width:100%; background:rgba(255,255,255,0.04);
+  border:1px solid var(--border); border-radius:16px;
+  padding:15px 20px; color:var(--cream);
+  font-family:'Tajawal',sans-serif; font-size:1rem;
+  resize:none; outline:none; height:90px; direction:rtl;
+  transition:border-color .3s, box-shadow .3s;
+}
+.msg-box:focus { border-color:var(--rose); box-shadow:0 0 22px rgba(200,65,90,0.15); }
+.msg-box::placeholder { color:rgba(255,255,255,0.18); }
+
+.send-btn {
+  margin-top:12px; width:100%;
+  background:linear-gradient(135deg, var(--rose), var(--rose-deep));
+  border:1px solid rgba(255,255,255,0.1); border-radius:50px;
+  padding:14px; color:#fff; font-family:'Tajawal',sans-serif; font-size:1rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
+  letter-spacing:1px; transition:all .25s;
+}
+.send-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(200,65,90,0.35); }
+
+.messages-list { margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+.msg-item {
+  background:rgba(200,65,90,0.07); border:1px solid rgba(200,65,90,0.14);
+  border-radius:12px; padding:12px 16px;
+  font-size:.88rem; color:#d4b5be;
+  display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+  animation:riseCard .4s ease;
+}
+.msg-time { font-size:.7rem; color:var(--muted); white-space:nowrap; margin-top:2px; }
+
+/* ===== HISTORY ===== */
+.history-section { margin-top:64px; animation:riseCard 1.5s ease both 0.8s; }
+.history-h { font-family:'Amiri',serif; font-size:1.35rem; color:var(--gold); margin-bottom:22px; display:flex; align-items:center; gap:10px; }
+
+.history-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:14px; }
+
+.h-card {
+  background:rgba(255,255,255,0.025); border:1px solid var(--border);
+  border-radius:16px; padding:18px; cursor:pointer;
+  transition:all .3s; overflow:hidden; position:relative;
+}
+.h-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--rose),transparent); opacity:0; transition:opacity .3s; }
+.h-card:hover { border-color:var(--rose); background:rgba(200,65,90,0.07); transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,0.3); }
+.h-card:hover::before { opacity:.7; }
+.h-card-date { font-size:.68rem; color:var(--gold); margin-bottom:6px; letter-spacing:1.2px; }
+.h-card-title { font-family:'Amiri',serif; font-size:.95rem; color:var(--blush); line-height:1.4; }
+.h-card-preview { font-size:.76rem; color:var(--muted); margin-top:7px; line-height:1.55; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.82);
+  backdrop-filter:blur(8px); z-index:200;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-box {
+  background:#160810; border:1px solid rgba(200,65,90,0.3);
+  border-radius:26px; padding:44px; max-width:560px; width:100%;
+  max-height:82vh; overflow-y:auto; position:relative;
+  transform:scale(0.9) translateY(20px); transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-overlay.open .modal-box { transform:scale(1) translateY(0); }
+.modal-close {
+  position:absolute; top:16px; left:16px; background:rgba(255,255,255,0.06);
+  border:none; color:var(--muted); font-size:1.1rem; cursor:pointer;
+  width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.modal-close:hover { background:rgba(200,65,90,0.2); color:var(--rose); }
+.modal-title { font-family:'Amiri',serif; font-size:1.65rem; color:var(--blush); margin-bottom:22px; line-height:1.4; }
+.modal-body { font-family:'Amiri',serif; font-size:1.15rem; line-height:2.2; color:#ddc8be; white-space:pre-line; }
+
+/* ===== ADMIN ===== */
+.admin-toggle {
+  position:fixed; bottom:22px; right:22px; z-index:400;
+  background:rgba(212,168,67,0.13); border:1px solid rgba(212,168,67,0.35);
+  border-radius:50%; width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:1.2rem; backdrop-filter:blur(10px); transition:all .3s;
+}
+.admin-toggle:hover { background:rgba(212,168,67,0.25); transform:rotate(45deg); }
+
+.admin-panel {
+  position:fixed; bottom:78px; right:20px; z-index:400;
+  width:300px; background:#0e0508ee; border:1px solid rgba(212,168,67,0.3);
+  border-radius:22px; padding:22px; font-family:'Tajawal',sans-serif; font-size:.83rem;
+  color:var(--cream); direction:rtl;
+  opacity:0; pointer-events:none; transform:translateY(18px) scale(0.94);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  backdrop-filter:blur(20px); max-height:80vh; overflow-y:auto;
+}
+.admin-panel.open { opacity:1; pointer-events:all; transform:translateY(0) scale(1); }
+
+.adm-h { color:var(--gold); font-size:.88rem; font-weight:700; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid rgba(212,168,67,0.18); display:flex; align-items:center; gap:8px; }
+.adm-sh { color:var(--muted); font-size:.7rem; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:8px; margin-top:14px; }
+.adm-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+.adm-row label { color:#c0a8b0; flex:1; font-size:.78rem; }
+.adm-row input[type=range] { flex:1.2; accent-color:var(--rose); cursor:pointer; }
+.adm-row input[type=color] { width:34px; height:24px; border:1px solid rgba(255,255,255,0.12); border-radius:6px; background:none; cursor:pointer; padding:2px; }
+.adm-row select { flex:1.4; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:var(--cream); border-radius:8px; padding:4px 6px; font-family:'Tajawal',sans-serif; font-size:.76rem; cursor:pointer; }
+.adm-val { width:34px; text-align:center; font-size:.72rem; color:var(--gold); }
+.adm-btn { background:rgba(200,65,90,0.12); border:1px solid rgba(200,65,90,0.25); color:var(--cream); border-radius:8px; padding:7px 12px; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:.76rem; width:100%; text-align:center; margin-top:6px; transition:all .2s; }
+.adm-btn:hover { background:rgba(200,65,90,0.22); }
+.adm-btn.on { background:rgba(200,65,90,0.35); border-color:var(--rose); }
+.adm-div { height:1px; background:rgba(255,255,255,0.06); margin:12px 0; }
+.adm-reset { color:rgba(255,80,80,0.55); font-size:.7rem; text-align:center; cursor:pointer; margin-top:12px; }
+.adm-reset:hover { color:rgba(255,80,80,0.85); }
+
+.img-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+.img-slot {
+  aspect-ratio:1; border:1.5px dashed rgba(212,168,67,0.28); border-radius:10px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  overflow:hidden; position:relative; background:rgba(255,255,255,0.02); transition:all .2s;
+}
+.img-slot:hover { border-color:var(--gold); background:rgba(212,168,67,0.08); }
+.img-slot img { width:100%; height:100%; object-fit:cover; }
+.img-slot .add-ico { font-size:1.2rem; color:var(--muted); }
+.img-slot input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed; bottom:32px; left:50%;
+  transform:translateX(-50%) translateY(110px);
+  background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+  color:#fff; padding:13px 28px; border-radius:50px;
+  font-family:'Tajawal',sans-serif; font-size:.92rem; z-index:999;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none; white-space:nowrap; max-width:90%;
+  box-shadow:0 8px 28px rgba(200,65,90,0.4);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ===== CONFETTI ===== */
+.conf { position:fixed; width:7px; height:7px; border-radius:2px; pointer-events:none; z-index:9990; animation:confFall 1.1s ease-out forwards; }
+@keyframes confFall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(220px) rotate(780deg)} }
+
+/* ===== FLOAT IMG ===== */
+.float-img {
+  position:fixed; pointer-events:none; z-index:1; border-radius:50%; object-fit:cover;
+  animation:imgRise linear infinite; opacity:0;
+}
+@keyframes imgRise { 0%{transform:translateY(0) rotate(0) scale(.6);opacity:0} 10%{opacity:.5} 90%{opacity:.2} 100%{transform:translateY(-115vh) rotate(200deg) scale(1);opacity:0} }
+
+/* ===== FOOTER ===== */
+.footer { text-align:center; margin-top:80px; padding-bottom:40px; color:var(--muted); font-size:.74rem; letter-spacing:1.5px; opacity:.45; }
+
+/* ===== MOBILE ===== */
+@media(max-width:480px){
+  .poem-card { padding:32px 22px; }
+  .poem-body { font-size:1.02rem; line-height:2.1; }
+  .poem-title { font-size:1.55rem; }
+  .rbtn { padding:8px 12px; font-size:.95rem; }
+  .page { padding:36px 16px 90px; }
+  .admin-panel { width:270px; right:12px; bottom:72px; }
+  .history-grid { grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div class="hearts-wrap" id="heartsWrap"></div>
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="header">
+    <span class="header-rose">🌹</span>
+    <h1 class="site-title">قصيدتي لكِ يا فطمام</h1>
+    <p class="site-sub">كلماتٌ تُكتب من القلب · تتجدد كل 12 ساعة</p>
+  </div>
+
+  <div class="timer">
+    <div class="timer-dot"></div>
+    <span id="timerTxt">القصيدة القادمة بعد: --:--:--</span>
+  </div>
+
+  <!-- Poem Card -->
+  <div class="poem-card">
+    <div class="poem-date" id="poemDate"></div>
+    <div class="poem-title" id="poemTitle">جاري تحميل قصيدة اليوم...</div>
+    <div class="poem-body loading" id="poemBody">
+      <div class="spinner"></div>
+      <span>يُكتب الشعر بكل الحب لفطمام...</span>
+    </div>
+
+    <div class="divider"><div class="div-line"></div><div class="div-icon">✦</div><div class="div-line"></div></div>
+
+    <div class="reactions">
+      <div class="reactions-label">كيف أثّرت فيكِ القصيدة؟</div>
+      <div class="reactions-row">
+        <button class="rbtn" onclick="react(this,0)">❤️ <span class="cnt" id="r0">0</span></button>
+        <button class="rbtn" onclick="react(this,1)">😢 <span class="cnt" id="r1">0</span></button>
+        <button class="rbtn" onclick="react(this,2)">🌹 <span class="cnt" id="r2">0</span></button>
+        <button class="rbtn" onclick="react(this,3)">💋 <span class="cnt" id="r3">0</span></button>
+        <button class="rbtn" onclick="react(this,4)">✨ <span class="cnt" id="r4">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="msg-section">
+    <div class="divider"><div class="div-line"></div><div class="div-icon">💌</div><div class="div-line"></div></div>
+    <div class="msg-label">💌 ردّي عليه.. سيحفظ كلماتكِ</div>
+    <textarea class="msg-box" id="msgInp" placeholder="اكتبي ما في قلبكِ..."></textarea>
+    <button class="send-btn" onclick="sendMsg()"><span>أرسلي مشاعركِ</span><span>🌸</span></button>
+    <div class="messages-list" id="msgList"></div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section">
+    <div class="divider"><div class="div-line"></div><div class="div-icon">📜</div><div class="div-line"></div></div>
+    <div class="history-h">📜 أرشيف القصائد</div>
+    <div class="history-grid" id="histGrid"></div>
+  </div>
+
+  <div class="footer">صُنع بكل الحب لفطمام 🌙 · يتجدد كل 12 ساعة</div>
+</div>
+
+<!-- Admin Toggle -->
+<div class="admin-toggle" id="admToggle" title="لوحة التحكم">⚙️</div>
+
+<div class="admin-panel" id="admPanel">
+  <div class="adm-h">⚙️ لوحة التحكم</div>
+
+  <div class="adm-sh">💕 القلوب الطائرة</div>
+  <div class="adm-row"><label>السرعة</label><input type="range" id="hSpeed" min="300" max="4000" value="1200" step="100"><span class="adm-val" id="hSpeedV">1.2s</span></div>
+  <div class="adm-row"><label>الحجم</label><input type="range" id="hSize" min="0.5" max="3" value="1" step="0.1"><span class="adm-val" id="hSizeV">1x</span></div>
+  <div class="adm-row"><label>الكمية</label><input type="range" id="hCount" min="0" max="5" value="1" step="1"><span class="adm-val" id="hCountV">عادي</span></div>
+  <button class="adm-btn on" id="hBtn" onclick="toggleHearts()">✓ القلوب مفعّلة</button>
+
+  <div class="adm-div"></div>
+  <div class="adm-sh">✨ النجوم</div>
+  <div class="adm-row"><label>الكثافة</label><input type="range" id="sCount" min="30" max="400" value="160" step="10"><span class="adm-val" id="sCountV">160</span></div>
+  <div class="adm-row"><label>السرعة</label><input type="range" id="sSpeed" min="1" max="20" value="5" step="1"><span class="adm-val" id="sSpeedV">5</span></div>
+  <div class="adm-row"><label>اللون</label><input type="color" id="sColor" value="#ffffff"></div>
+  <button class="adm-btn on" id="sBtn" onclick="toggleStars()">✓ النجوم مفعّلة</button>
+
+  <div class="adm-div"></div>
+  <div class="adm-sh">🎨 الثيم</div>
+  <div class="adm-row">
+    <label>الثيم</label>
+    <select id="themeS" onchange="applyTheme(this.value)">
+      <option value="rose">🌹 وردي دموي</option>
+      <option value="night">🌙 ليل أزرق</option>
+      <option value="gold">✨ ذهبي ملكي</option>
+      <option value="purple">💜 بنفسجي</option>
+      <option value="green">🌿 أخضر</option>
+    </select>
+  </div>
+  <div class="adm-row"><label>الخلفية</label><input type="color" id="bgC" value="#0e0508"></div>
+  <div class="adm-row"><label>لون الوردي</label><input type="color" id="roseC" value="#c8415a"></div>
+
+  <div class="adm-div"></div>
+  <div class="adm-sh">🖼️ صور طائرة</div>
+  <div class="img-grid" id="imgGrid">
+    <div class="img-slot" id="s0"><span class="add-ico">＋</span><input type="file" accept="image/*" onchange="addImg(0,this)"></div>
+    <div class="img-slot" id="s1"><span class="add-ico">＋</span><input type="file" accept="image/*" onchange="addImg(1,this)"></div>
+    <div class="img-slot" id="s2"><span class="add-ico">＋</span><input type="file" accept="image/*" onchange="addImg(2,this)"></div>
+  </div>
+  <div class="adm-row" style="margin-top:10px"><label>حجم الصور</label><input type="range" id="imgSz" min="30" max="120" value="60" step="5"><span class="adm-val" id="imgSzV">60px</span></div>
+  <button class="adm-btn" id="imgBtn" onclick="toggleFloatImgs()">تفعيل الصور الطائرة</button>
+
+  <div class="adm-div"></div>
+  <div class="adm-sh">⏱️ توقيت القصائد</div>
+  <div class="adm-row">
+    <label>كل كم ساعة</label>
+    <select id="intervalS" onchange="changeInterval(this.value)">
+      <option value="1">كل ساعة</option>
+      <option value="6">كل 6 ساعات</option>
+      <option value="12" selected>كل 12 ساعة</option>
+      <option value="24">كل يوم</option>
+      <option value="48">كل يومين</option>
+    </select>
+  </div>
+  <button class="adm-btn" onclick="forcePoem()">🔄 قصيدة جديدة الآن</button>
+
+  <div class="adm-reset" onclick="resetAll()">↺ إعادة تعيين الإعدادات</div>
+</div>
+
+<script>
+// ============================
+// STATE
+// ============================
+let heartsOn = true, starsOn = true, floatImgsOn = false;
+let adminImgs = [null, null, null];
+let floatImgInterval = null, heartInterval = null;
+let stars = [], ctx, canvas;
+let currentPoem = null, lastPoemTime = 0;
+let poemHistory = [], messages = [], reactions = [0,0,0,0,0], myReaction = null;
+let INTERVAL_MS = 12 * 60 * 60 * 1000;
+let animFrame;
+
+const EMOJIS = ['❤️','💕','🌹','💖','💗','🌸','💝','✨','💞','🫦'];
+const THEMES = {
+  rose:   { bg:'#0e0508', rose:'#c8415a', gold:'#d4a843', blush:'#f2b8c6', muted:'#7a4f5e' },
+  night:  { bg:'#040d1a', rose:'#4a7fd4', gold:'#6ab8e0', blush:'#bcd8f5', muted:'#3f638a' },
+  gold:   { bg:'#0c0900', rose:'#c89820', gold:'#f0d060', blush:'#f8edb8', muted:'#7a6a30' },
+  purple: { bg:'#0a0416', rose:'#9840c8', gold:'#c070f0', blush:'#e8b8fa', muted:'#603a8a' },
+  green:  { bg:'#010f06', rose:'#28a866', gold:'#60d49a', blush:'#a8eec8', muted:'#327850' }
+};
+
+// ============================
+// STORAGE
+// ============================
+const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
+const load = (k,d) => { try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch{ return d; } };
+
+// ============================
+// TOAST
+// ============================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ============================
+// STARS
+// ============================
+function initStars() {
+  canvas = document.getElementById('starCanvas');
+  ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const n = +document.getElementById('sCount').value;
+  const sp = +document.getElementById('sSpeed').value * 0.0022;
+  const col = document.getElementById('sColor').value;
+  stars = Array.from({length:n}, ()=>({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*1.5+0.3,
+    a: Math.random()*Math.PI*2,
+    sp: Math.random()*sp+sp*.4,
+    col
+  }));
+}
+function drawStars() {
+  animFrame = requestAnimationFrame(drawStars);
+  if(!ctx) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!starsOn) return;
+  stars.forEach(s => {
+    s.a += s.sp;
+    ctx.globalAlpha = (Math.sin(s.a)+1)/2*.8+.1;
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+function toggleStars() {
+  starsOn = !starsOn;
+  const b = document.getElementById('sBtn');
+  b.classList.toggle('on',starsOn);
+  b.textContent = starsOn ? '✓ النجوم مفعّلة' : '✗ النجوم معطّلة';
+}
+
+// ============================
+// HEARTS
+// ============================
+function spawnHeart() {
+  if(!heartsOn) return;
+  const el = document.createElement('div');
+  el.className = 'heart';
+  el.textContent = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  el.style.left = Math.random()*100+'vw';
+  const sz = +document.getElementById('hSize').value;
+  el.style.fontSize = (0.8+Math.random()*1.1)*sz+'rem';
+  const dur = 9+Math.random()*9;
+  el.style.animationDuration = dur+'s';
+  el.style.animationDelay = Math.random()*3+'s';
+  document.getElementById('heartsWrap').appendChild(el);
+  setTimeout(()=>el.remove(),(dur+4)*1000);
+}
+function restartHearts() {
+  clearInterval(heartInterval);
+  if(!heartsOn) return;
+  const sp = +document.getElementById('hSpeed').value;
+  const cnt = +document.getElementById('hCount').value || 1;
+  heartInterval = setInterval(()=>{ for(let i=0;i<cnt;i++) spawnHeart(); }, sp);
+}
+function toggleHearts() {
+  heartsOn = !heartsOn;
+  const b = document.getElementById('hBtn');
+  b.classList.toggle('on',heartsOn);
+  b.textContent = heartsOn ? '✓ القلوب مفعّلة' : '✗ القلوب معطّلة';
+  heartsOn ? restartHearts() : clearInterval(heartInterval);
+}
+
+// ============================
+// THEME
+// ============================
+function applyTheme(t) {
+  const th = THEMES[t]; if(!th) return;
+  document.documentElement.style.setProperty('--dark', th.bg);
+  document.documentElement.style.setProperty('--dark2', th.bg);
+  document.documentElement.style.setProperty('--rose', th.rose);
+  document.documentElement.style.setProperty('--gold', th.gold);
+  document.documentElement.style.setProperty('--blush', th.blush);
+  document.documentElement.style.setProperty('--muted', th.muted);
+  document.body.style.background = th.bg;
+  document.getElementById('bgC').value = th.bg;
+  document.getElementById('roseC').value = th.rose;
+}
+
+// ============================
+// FLOAT IMAGES
+// ============================
+function addImg(idx, inp) {
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    adminImgs[idx] = e.target.result;
+    const slot = document.getElementById('s'+idx);
+    slot.innerHTML = `<img src="${e.target.result}"><input type="file" accept="image/*" onchange="addImg(${idx},this)">`;
+    toast('تمت إضافة الصورة ✨');
+  };
+  r.readAsDataURL(f);
+}
+function spawnFloatImg() {
+  const imgs = adminImgs.filter(Boolean); if(!imgs.length) return;
+  const src = imgs[Math.floor(Math.random()*imgs.length)];
+  const sz = +document.getElementById('imgSz').value;
+  const el = document.createElement('img');
+  el.className = 'float-img'; el.src = src;
+  el.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*88+6}vw;bottom:-${sz+20}px`;
+  const dur = 11+Math.random()*8;
+  el.style.animationDuration = dur+'s';
+  el.style.animationDelay = Math.random()*2+'s';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),(dur+3)*1000);
+}
+function toggleFloatImgs() {
+  floatImgsOn = !floatImgsOn;
+  const b = document.getElementById('imgBtn');
+  b.classList.toggle('on',floatImgsOn);
+  b.textContent = floatImgsOn ? '✓ الصور الطائرة مفعّلة' : 'تفعيل الصور الطائرة';
+  floatImgsOn ? (floatImgInterval = setInterval(spawnFloatImg,2400)) : (clearInterval(floatImgInterval), document.querySelectorAll('.float-img').forEach(e=>e.remove()));
+}
+
+// ============================
+// CONFETTI
+// ============================
+function burst(x, y) {
+  const cols = ['#c8415a','#f2b8c6','#d4a843','#fff','#e0a0b0'];
+  for(let i=0;i<20;i++) {
+    const el = document.createElement('div'); el.className = 'conf';
+    el.style.cssText = `left:${(x||window.innerWidth/2)+(Math.random()-.5)*70}px;top:${(y||window.innerHeight/2)-30}px;background:${cols[i%cols.length]};transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1200);
+  }
+}
+
+// ============================
+// REACTIONS
+// ============================
+function react(btn, idx) {
+  if(myReaction===idx) {
+    reactions[idx] = Math.max(0,reactions[idx]-1);
+    myReaction = null;
+  } else {
+    if(myReaction!==null) reactions[myReaction] = Math.max(0,reactions[myReaction]-1);
+    reactions[idx]++;
+    myReaction = idx;
+    burst(); toast('أُرسل تفاعلكِ 💕');
+  }
+  save('fatReact',reactions); save('fatMyR',myReaction);
+  renderReactions();
+}
+function renderReactions() {
+  document.querySelectorAll('.rbtn').forEach((b,i) => {
+    b.querySelector('.cnt').textContent = reactions[i];
+    b.classList.toggle('active', myReaction===i);
+  });
+}
+
+// ============================
+// MESSAGES
+// ============================
+function sendMsg() {
+  const inp = document.getElementById('msgInp');
+  const text = inp.value.trim(); if(!text) return;
+  messages.push({ text, time: new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}) });
+  if(messages.length>20) messages = messages.slice(-20);
+  save('fatMsgs',messages); inp.value='';
+  renderMessages(); burst(); toast('تم حفظ رسالتكِ ❤️');
+}
+function renderMessages() {
+  const l = document.getElementById('msgList');
+  if(!messages.length){ l.innerHTML=''; return; }
+  l.innerHTML = messages.slice(-5).reverse().map(m=>`
+    <div class="msg-item"><span>${m.text}</span><span class="msg-time">${m.time}</span></div>
+  `).join('');
+}
+
+// ============================
+// HISTORY
+// ============================
+function renderHistory() {
+  const g = document.getElementById('histGrid');
+  if(!poemHistory.length){ g.innerHTML='<div style="color:var(--muted);font-size:.84rem;grid-column:1/-1;text-align:center">لا توجد قصائد سابقة بعد ✨</div>'; return; }
+  g.innerHTML = poemHistory.slice(-12).reverse().map((p,i)=>`
+    <div class="h-card" onclick="openModal(${poemHistory.length-1-i})">
+      <div class="h-card-date">${p.date}</div>
+      <div class="h-card-title">${p.title}</div>
+      <div class="h-card-preview">${p.body.substring(0,60).trim()}...</div>
+    </div>
+  `).join('');
+}
+function openModal(idx) {
+  const p = poemHistory[idx]; if(!p) return;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalBody').textContent = p.body;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target===document.getElementById('modalOverlay')) closeModal(); });
+
+// ============================
+// DATE FORMAT
+// ============================
+function fmtDate(d) {
+  return d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ============================
+// TYPEWRITER
+// ============================
+function typePoem(title, body) {
+  const titleEl = document.getElementById('poemTitle');
+  const bodyEl = document.getElementById('poemBody');
+  document.getElementById('poemDate').textContent = fmtDate(new Date());
+  titleEl.textContent = '';
+  bodyEl.className = 'poem-body'; bodyEl.innerHTML = '';
+
+  let ti = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'typing-cursor';
+
+  function doTitle() {
+    if(ti<title.length){ titleEl.textContent += title[ti++]; setTimeout(doTitle,28); }
+    else { doBody(); }
+  }
+  let bi = 0;
+  bodyEl.appendChild(cursor);
+  function doBody() {
+    if(bi<body.length){
+      cursor.before(document.createTextNode(body[bi++]));
+      setTimeout(doBody, body[bi]==='\n'?55:16);
+    } else { setTimeout(()=>cursor.remove(),2500); }
+  }
+  setTimeout(doTitle, 500);
+}
+
+// ============================
+// AI POEM FETCH
+// ============================
+const POEM_THEMES = [
+  'عيون فطمام وكيف تحتوي كل النجوم',
+  'الشوق في منتصف الليل عند التفكير في فطمام',
+  'ضحكة فطمام التي تشفي كل الجراح',
+  'صوت فطمام والسكينة التي يمنحها القلب',
+  'اسم فطمام ونبضات القلب عند ذكره',
+  'فطمام والقمر.. أيهما أجمل؟',
+  'الغيرة من كل شيء يلمس فطمام',
+  'أحلامي وفطمام تسكنها دائماً',
+  'يد فطمام وكيف تملأ الوجود دفئاً',
+  'فطمام.. الوطن الذي يسكن بين الضلوع'
+];
+
+async function fetchPoem() {
+  document.getElementById('poemTitle').textContent = 'جاري كتابة قصيدة خاصة...';
+  document.getElementById('poemBody').innerHTML = '<div class="spinner"></div><span>يُكتب الشعر بكل الحب لفطمام...</span>';
+  document.getElementById('poemBody').className = 'poem-body loading';
+
+  const theme = POEM_THEMES[Math.floor(Math.random()*POEM_THEMES.length)];
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`أنت شاعر عربي رومانسي متمكّن. تكتب قصائد عاطفية عميقة باللغة العربية الفصحى الجميلة. 
+اكتب قصيدة رومانسية حقيقية ومؤثرة عن فطمام، المحبوبة والحبيبة. 
+القصيدة يجب أن تكون:
+- من 8 إلى 16 بيتاً شعرياً
+- بأسلوب الشعر العربي الكلاسيكي مع لمسة معاصرة
+- مليئة بالمشاعر الحقيقية والصور الشعرية الجميلة
+- تذكر اسم "فطمام" بشكل طبيعي ومؤثر
+أجب فقط بهذا التنسيق JSON (بدون أي نص إضافي):
+{"title":"عنوان القصيدة هنا","poem":"أبيات القصيدة هنا مفصولة بسطر جديد"}`,
+        messages:[{ role:'user', content:`اكتب قصيدة رومانسية عميقة عن موضوع: ${theme}` }]
+      })
+    });
+
+    const data = await resp.json();
+    const txt = data.content?.[0]?.text || '';
+
+    let parsed;
+    try {
+      parsed = JSON.parse(txt.replace(/```json|```/g,'').trim());
+    } catch {
+      // fallback parse
+      const titleM = txt.match(/"title"\s*:\s*"([^"]+)"/);
+      const poemM = txt.match(/"poem"\s*:\s*"([\s\S]+?)"\s*\}/);
+      if(titleM && poemM) {
+        parsed = { title:titleM[1], poem:poemM[1].replace(/\\n/g,'\n') };
+      }
+    }
+
+    if(parsed?.title && parsed?.poem) {
+      savePoem(parsed.title, parsed.poem);
+      return;
+    }
+  } catch(e) {
+    console.warn('AI fetch failed, using fallback:', e);
+  }
+
+  // Fallback poems
+  const fallbacks = [
+    { title:'فطمام.. في عينيكِ وطن', body:`يا فطمامُ في عينيكِ وطنٌ لم أعرف سواه\nوفي ابتسامتكِ شمسٌ تُضيء دياه\nأنتِ الحرفُ الأولُ في قصيدة روحي\nوأنتِ المعنى الذي يسكن سماه\n\nأبحثُ عنكِ في كل لحظةِ صمتٍ\nوأجدكِ في كل همسٍ يناديه القلب\nلا تبتعدي يا فطمام فأنتِ الهواء الذي أتنفّسه\nولا تغيبي فالنجومُ بغيابكِ تشتاق` },
+    { title:'رسالة إلى فطمام', body:`يا فطمامُ هل تعلمين كم تسكنين أفكاري\nوكم يحمل اسمكِ من بهجةٍ في كل نهاري\nكلّما ذكرتُ اسمكِ رقصَ القلبُ في صدري\nوكلّما ابتعدتِ اشتعلت جمرةُ انتظاري\n\nأكتبُ لكِ هذه الكلمات وأنا أشعر\nأن كل حرفٍ هديةٌ يقدّمها القلب\nفطمام.. أنتِ ليست مجرّد اسمٍ\nأنتِ القصيدة الأجمل في دفتر عمري` },
+    { title:'فطمام يا نبض الحياة', body:`فطمام يا نبضَ الحياةِ ويا سرَّ الوجود\nيا من بها قلبي على الحبِّ يشهد\nأنتِ الندى في زهرةِ العمرِ الندي\nوأنتِ الهوى في كلِّ حرفٍ يُولَد\n\nأحبُّكِ حبًّا ليس يعلوه غرام\nحبًّا يضيء الليل في ظلماء السدى\nفكوني لقلبي دائماً أنتِ السلام\nوكوني لروحي في الحياةِ المنتهى` },
+    { title:'سرٌّ بين النجوم وفطمام', body:`يا فطمامُ أخبرتُ النجومَ سرّي\nفابتسمت وقالت: نحنُ نعرف هواكَ\nوأخبرتُ القمرَ بكل ما في خاطري\nفأشرقَ حياءً حين قلتُ اسمكِ ذاك\n\nما أجمل الليل حين يحملُ اسمكِ\nوما أعذب الفجرَ حين يُقبّلُ ظلّكِ\nيا فطمام أنتِ الحلم الذي أسهرُ من أجله\nوأنتِ اليقظةُ التي تملأ قلبي بضوئكِ` }
+  ];
+
+  const fb = fallbacks[Math.floor(Math.random()*fallbacks.length)];
+  savePoem(fb.title, fb.body);
+}
+
+function savePoem(title, body) {
+  const p = { title, body, date: fmtDate(new Date()), timestamp: Date.now() };
+  currentPoem = p; lastPoemTime = Date.now();
+  reactions = [0,0,0,0,0]; myReaction = null;
+  poemHistory.push(p);
+  if(poemHistory.length>50) poemHistory = poemHistory.slice(-50);
+  save('fatPoem', currentPoem); save('fatLastT', lastPoemTime);
+  save('fatReact', reactions); save('fatMyR', myReaction);
+  save('fatHistory', poemHistory);
+  renderReactions(); renderHistory();
+  typePoem(p.title, p.body);
+  toast('قصيدتكِ الجديدة جاهزة 🌹');
+}
+
+// ============================
+// TIMER
+// ============================
+function updateTimer() {
+  const elapsed = Date.now() - lastPoemTime;
+  const rem = INTERVAL_MS - elapsed;
+  if(rem <= 0) { fetchPoem(); return; }
+  const h = Math.floor(rem/3600000);
+  const m = Math.floor((rem%3600000)/60000);
+  const s = Math.floor((rem%60000)/1000);
+  document.getElementById('timerTxt').textContent =
+    `القصيدة القادمة بعد: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function changeInterval(h) { INTERVAL_MS = +h*3600000; toast('تم تحديث التوقيت ⏱️'); }
+function forcePoem() { lastPoemTime=0; save('fatLastT',0); document.getElementById('admPanel').classList.remove('open'); fetchPoem(); }
+
+// ============================
+// ADMIN EVENTS
+// ============================
+document.getElementById('admToggle').addEventListener('click', ()=>document.getElementById('admPanel').classList.toggle('open'));
+
+document.getElementById('hSpeed').addEventListener('input', function(){ document.getElementById('hSpeedV').textContent=(this.value/1000).toFixed(1)+'s'; restartHearts(); });
+document.getElementById('hSize').addEventListener('input', function(){ document.getElementById('hSizeV').textContent=parseFloat(this.value).toFixed(1)+'x'; });
+document.getElementById('hCount').addEventListener('input', function(){
+  const l={0:'معطل',1:'عادي',2:'كثير',3:'كثير جداً',4:'مبالغ',5:'مجنون'};
+  document.getElementById('hCountV').textContent=l[this.value]||this.value; restartHearts();
+});
+document.getElementById('sCount').addEventListener('input', function(){ document.getElementById('sCountV').textContent=this.value; initStars(); });
+document.getElementById('sSpeed').addEventListener('input', function(){ document.getElementById('sSpeedV').textContent=this.value; initStars(); });
+document.getElementById('sColor').addEventListener('input', ()=>initStars());
+document.getElementById('bgC').addEventListener('input', function(){ document.body.style.background=this.value; document.documentElement.style.setProperty('--dark',this.value); });
+document.getElementById('roseC').addEventListener('input', function(){ document.documentElement.style.setProperty('--rose',this.value); });
+document.getElementById('imgSz').addEventListener('input', function(){ document.getElementById('imgSzV').textContent=this.value+'px'; });
+
+function resetAll() {
+  if(!confirm('إعادة تعيين كل الإعدادات؟')) return;
+  applyTheme('rose'); document.getElementById('themeS').value='rose';
+  document.getElementById('hSpeed').value=1200; document.getElementById('hSpeedV').textContent='1.2s';
+  document.getElementById('hSize').value=1; document.getElementById('hSizeV').textContent='1x';
+  document.getElementById('hCount').value=1; document.getElementById('hCountV').textContent='عادي';
+  document.getElementById('sCount').value=160; document.getElementById('sCountV').textContent='160';
+  document.getElementById('sSpeed').value=5; document.getElementById('sSpeedV').textContent='5';
+  document.getElementById('sColor').value='#ffffff';
+  document.getElementById('imgSz').value=60; document.getElementById('imgSzV').textContent='60px';
+  if(!heartsOn) toggleHearts(); if(!starsOn) toggleStars(); if(floatImgsOn) toggleFloatImgs();
+  initStars(); restartHearts(); toast('تمت إعادة التعيين ✨');
+}
+
+// ============================
+// INIT
+// ============================
+window.addEventListener('load', ()=>{
+  reactions  = load('fatReact',[0,0,0,0,0]);
+  myReaction = load('fatMyR',null);
+  messages   = load('fatMsgs',[]);
+  poemHistory= load('fatHistory',[]);
+  currentPoem= load('fatPoem',null);
+  lastPoemTime = load('fatLastT',0);
+
+  initStars(); drawStars(); restartHearts();
+  renderReactions(); renderMessages(); renderHistory();
+
+  const elapsed = Date.now()-lastPoemTime;
+  if(!currentPoem || elapsed>=INTERVAL_MS) {
+    fetchPoem();
+  } else {
+    typePoem(currentPoem.title, currentPoem.body);
+    document.getElementById('poemDate').textContent = currentPoem.date;
+  }
+
+  setInterval(updateTimer,1000); updateTimer();
+});
+
+window.addEventListener('resize', ()=>{ initStars(); });
+</script>
+</body>
+</html>
